@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>결제 알림</title>
+<style>
+:root{
+  --bg:#F4F6F8;
+  --surface:#fff;
+  --sunken:#ECEFF2;
+  --border:#E2E6EA;
+  --text:#12181F;
+  --sub:#5B6470;
+  --muted:#9AA3AC;
+  --accent:#1F6F5C;
+  --accent-soft:#E4F0EC;
+  --urgent:#D64550;
+  --urgent-soft:#FBEAEC;
+  --warn:#B9791F;
+  --warn-soft:#FBF1DE;
+  --owner-b:#8B5FBF;
+  --owner-b-soft:#F1EAFA;
+  --r:14px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.app{
+  max-width:720px;
+  margin:0 auto;
+  padding:32px 20px 80px;
+}
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:18px;
+}
+h1{
+  font-size:24px;
+  margin:0 0 4px;
+  letter-spacing:-.03em;
+}
+.sub{
+  font-size:13px;
+  color:var(--sub);
+  margin:0;
+}
+.add-btn,
+.btn-primary{
+  background:var(--accent);
+  color:#fff;
+  border:0;
+  border-radius:999px;
+  padding:11px 16px;
+  font-weight:700;
+  cursor:pointer;
+}
+.banner{
+  background:var(--owner-b-soft);
+  border:1px solid #E3D4F5;
+  color:var(--owner-b);
+  border-radius:var(--r);
+  padding:11px 14px;
+  font-size:12px;
+  margin-bottom:10px;
+}
+.sync{
+  display:flex;
+  gap:8px;
+  margin-bottom:16px;
+}
+.sync button,
+.btn-secondary{
+  flex:1;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.tabs{
+  display:flex;
+  gap:6px;
+  background:var(--sunken);
+  padding:4px;
+  border-radius:999px;
+  margin-bottom:18px;
+}
+.tab{
+  flex:1;
+  border:0;
+  background:transparent;
+  border-radius:999px;
+  padding:9px;
+  font-weight:700;
+  color:var(--sub);
+  cursor:pointer;
+}
+.tab.active{
+  background:#fff;
+  color:var(--text);
+  box-shadow:0 1px 3px rgba(0,0,0,.08);
+}
+.account-card,
+.row,
+.notify-card,
+.perm{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:12px;
+}
+.section-title{
+  font-size:13px;
+  font-weight:800;
+  margin:24px 0 10px;
+}
+.perm{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  border-style:dashed;
+  color:var(--sub);
+  font-size:12.5px;
+}
+.perm button{
+  white-space:nowrap;
+}
+.notify-title{
+  color:var(--urgent);
+  font-weight:800;
+  font-size:13px;
+  margin:18px 0 10px;
+}
+.notify-card{
+  background:var(--urgent-soft);
+  border-color:#F3D2D6;
+}
+.notify-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-weight:800;
+}
+.badge{
+  font-size:11px;
+  background:var(--urgent);
+  color:white;
+  border-radius:999px;
+  padding:3px 8px;
+  white-space:nowrap;
+}
+.preview{
+  white-space:pre-wrap;
+  background:rgba(255,255,255,.65);
+  border-radius:10px;
+  padding:10px;
+  margin:10px 0;
+  color:var(--sub);
+  font-size:12.5px;
+  line-height:1.55;
+}
+.copy{
+  width:100%;
+  background:var(--urgent);
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+.account-card{
+  border-radius:14px;
+}
+.acc-head{
+  display:flex;
+  justify-content:space-between;
+  font-weight:800;
+}
+.due-line{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  border-top:1px dashed var(--border);
+  padding-top:8px;
+  margin-top:8px;
+  font-size:12.5px;
+  color:var(--sub);
+}
+.due-line small{
+  grid-column:1/-1;
+  color:var(--muted);
+}
+.group{
+  font-weight:800;
+  font-size:13px;
+  margin:24px 0 10px;
+}
+.row{
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+}
+.row.done{
+  opacity:.45;
+}
+.check{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  border:1.5px solid var(--border);
+  background:white;
+  cursor:pointer;
+}
+.check.checked{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+.info{
+  flex:1;
+  min-width:0;
+}
+.name{
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.meta{
+  font-size:11.5px;
+  color:var(--sub);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.right{
+  text-align:right;
+}
+.money{
+  font-weight:800;
+}
+.sm{
+  display:inline-block;
+  font-size:10.5px;
+  border-radius:999px;
+  padding:2px 7px;
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.sm.urgent{
+  background:var(--urgent-soft);
+  color:var(--urgent);
+}
+.sm.warn{
+  background:var(--warn-soft);
+  color:var(--warn);
+}
+.icon{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:18px;
+  cursor:pointer;
+  padding:6px;
+}
+.empty{
+  text-align:center;
+  color:var(--sub);
+  padding:50px 20px;
+}
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(18,24,31,.4);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:50;
+}
+.modal{
+  background:#fff;
+  border-radius:20px 20px 0 0;
+  padding:22px 20px;
+  width:100%;
+  max-width:720px;
+  max-height:90vh;
+  overflow:auto;
+}
+@media(min-width:600px){
+  .overlay{
+    align-items:center;
+  }
+  .modal{
+    max-width:430px;
+    border-radius:20px;
+  }
+}
+.modal h2{
+  margin:0 0 16px;
+}
+.field{
+  margin-bottom:13px;
+}
+.field label{
+  display:block;
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--sub);
+  margin-bottom:6px;
+}
+.field input,
+.field textarea{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:11px;
+  background:var(--sunken);
+  font-size:14px;
+}
+.row2{
+  display:flex;
+  gap:10px;
+}
+.row2 .field{
+  flex:1;
+}
+.owners{
+  display:flex;
+  gap:8px;
+}
+.owners label{
+  flex:1;
+  text-align:center;
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+.owners input{
+  display:none;
+}
+.owners label.on{
+  background:var(--accent-soft);
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.owners label.on.b{
+  background:var(--owner-b-soft);
+  border-color:var(--owner-b);
+  color:var(--owner-b);
+}
+.actions{
+  display:flex;
+  gap:8px;
+  margin-top:18px;
+}
+.actions button{
+  border-radius:10px;
+}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:20px;
+  transform:translateX(-50%);
+  background:var(--text);
+  color:#fff;
+  border-radius:999px;
+  padding:10px 18px;
+  font-size:13px;
+  z-index:100;
+}
+.import-box{
+  min-height:120px;
+  font-family:monospace;
+  font-size:12px;
+}
+@media(max-width:480px){
+  .app{
+    padding:24px 14px 70px;
+  }
+  .sync{
+    flex-direction:column;
+  }
+  .row{
+    gap:8px;
+  }
+  .right{
+    min-width:82px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1>결제 알림</h1>
+      <p class="sub" id="todayLabel"></p>
+    </div>
+    <button class="add-btn" id="openAddBtn">＋ 추가</button>
+  </div>
+
+  <div class="banner">
+    💾 데이터는 이 브라우저의 localStorage에 저장됩니다. 다른 사람과 공유하려면 내보내기/가져오기를 사용하세요.
+  </div>
+
+  <div class="sync">
+    <button id="exportBtn">내보내기 (복사)</button>
+    <button id="importBtn">가져오기 (붙여넣기)</button>
+    <button id="calendarBtn">전체 캘린더 등록</button>
+  </div>
+
+  <div class="tabs" id="ownerTabs"></div>
+  <div id="accountSummary"></div>
+  <div id="notifyZone"></div>
+  <div id="listSection"></div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'payments';
+  var NOTIFIED_KEY = 'notified-log';
+  var OWNERS = ['박철우','황민영'];
+
+  var payments = [];
+  var notifiedLog = {};
+  var editingId = null;
+  var activeTab = '전체';
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function pad(n){
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function formatKRDate(d){
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+
+  function formatManwon(n){
+    return Number(n || 0).toLocaleString('ko-KR') + '만원';
+  }
+
+  function formatMoney(n){
+    return Number(n || 0).toLocaleString('ko-KR') + '원';
+  }
+
+  function lastDay(y,m){
+    return new Date(y, m + 1, 0).getDate();
+  }
+
+  function nextDueDate(day){
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = now.getMonth();
+    var d = now.getDate();
+
+    var thisDue = Math.min(day, lastDay(y,m));
+
+    if(thisDue >= d){
+      return new Date(y,m,thisDue);
+    }
+
+    m++;
+
+    if(m > 11){
+      m = 0;
+      y++;
+    }
+
+    return new Date(y,m,Math.min(day,lastDay(y,m)));
+  }
+
+  function daysUntil(date){
+    var n = new Date();
+    var s = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((date - s) / 86400000);
+  }
+
+  function dday(diff){
+    if(diff === 0) return 'D-day';
+    if(diff > 0) return 'D-' + diff;
+    return 'D+' + Math.abs(diff);
+  }
+
+  function dclass(diff){
+    if(diff <= 1) return 'urgent';
+    if(diff <= 3) return 'warn';
+    return 'safe';
+  }
+
+  function monthKey(d){
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function toast(t){
+    var e = document.createElement('div');
+    e.className = 'toast';
+    e.textContent = t;
+    $('toastRoot').innerHTML = '';
+    $('toastRoot').appendChild(e);
+    setTimeout(function(){
+      e.remove();
+    },2000);
+  }
+
+  function seed(){
+    return [];
+  }
+
+  function loadWithRetry(key){
+    return Promise.resolve({
+      value: localStorage.getItem(key)
+    });
+  }
+
+  function saveWithRetry(key,value){
+    localStorage.setItem(key,value);
+    return Promise.resolve();
+  }
+
+  function savePayments(){
+    return saveWithRetry(STORAGE_KEY, JSON.stringify(payments)).catch(function(){
+      toast('저장에 실패했어요.');
+    });
+  }
+
+  function saveLog(){
+    return saveWithRetry(NOTIFIED_KEY, JSON.stringify(notifiedLog)).catch(function(){});
+  }
+
+  function loadData(){
+    Promise.all([
+      loadWithRetry(STORAGE_KEY),
+      loadWithRetry(NOTIFIED_KEY)
+    ]).then(function(r){
+      try{
+        payments = r[0].value ? JSON.parse(r[0].value) : null;
+      }catch(e){
+        payments = null;
+      }
+
+      if(!payments){
+        payments = seed();
+        savePayments();
+      }
+
+      try{
+        notifiedLog = r[1].value ? JSON.parse(r[1].value) : {};
+      }catch(e){
+        notifiedLog = {};
+      }
+
+      render();
+      checkAndNotify();
+    });
+  }
+
+  function checkAndNotify(){
+    if(!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    var today = todayStr();
+
+    payments.forEach(function(p){
+      var due = nextDueDate(p.dueDay);
+      var diff = daysUntil(due);
+      var mk = monthKey(due);
+
+      if(p.completedMonths && p.completedMonths[mk]) return;
+
+      if(diff === 3 || diff === 1){
+        var k = p.id + ':' + today + ':' + diff;
+
+        if(!notifiedLog[k]){
+          try{
+            new Notification('결제 알림',{
+              body: p.owner + ' · ' + p.cardName + ' 결제일이 ' + dday(diff) + ' 남았어요 (출금계좌: ' + p.account + ')',
+              tag: k
+            });
+          }catch(e){}
+
+          notifiedLog[k] = true;
+          saveLog();
+        }
+      }
+    });
+  }
+
+  function requestPerm(){
+    if(!('Notification' in window)){
+      toast('알림을 지원하지 않는 브라우저입니다.');
+      return;
+    }
+
+    Notification.requestPermission().then(function(p){
+      render();
+
+      if(p === 'granted'){
+        toast('알림이 켜졌어요.');
+        checkAndNotify();
+      }
+    });
+  }
+
+  function buildMessage(p,diff,due){
+    return '[결제 알림]\n'
+      + p.owner + ' - ' + p.cardName + ' 결제일이 '
+      + (diff === 0 ? '오늘' : diff + '일 후')
+      + '(' + formatKRDate(due) + ') 입니다.'
+      + (p.billAmount > 0 ? '\n결제예정금액: ' + formatMoney(p.billAmount) : '')
+      + '\n출금계좌: ' + p.account
+      + (p.memo ? '\n메모: ' + p.memo : '');
+  }
+
+  function copyText(text,btn){
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(text).then(function(){
+        if(btn){
+          var o = btn.textContent;
+          btn.textContent = '복사됨';
+          setTimeout(function(){
+            btn.textContent = o;
+          },1200);
+        }
+        toast('복사했어요.');
+      }).catch(function(){
+        fallbackCopy(text);
+      });
+    }else{
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('복사했어요.');
+  }
+
+  function enriched(){
+    return payments.map(function(p){
+      var due = nextDueDate(p.dueDay);
+      var diff = daysUntil(due);
+      var mk = monthKey(due);
+
+      return {
+        p:p,
+        due:due,
+        diff:diff,
+        mKey:mk,
+        done:!!(p.completedMonths && p.completedMonths[mk])
+      };
+    });
+  }
+
+  function render(){
+    $('todayLabel').textContent = formatKRDate(new Date()) + ' 기준';
+
+    renderTabs();
+
+    var data = enriched();
+    var f = activeTab === '전체'
+      ? data
+      : data.filter(function(e){
+          return e.p.owner === activeTab;
+        });
+
+    renderAccount(f);
+
+    renderNotify(
+      f.filter(function(e){
+        return !e.done && (e.diff === 3 || e.diff === 1 || e.diff === 0);
+      }).sort(function(a,b){
+        return a.diff - b.diff;
+      })
+    );
+
+    renderList(f);
+  }
+
+  function renderTabs(){
+    var el = $('ownerTabs');
+    el.innerHTML = '';
+
+    ['전체'].concat(OWNERS).forEach(function(t){
+      var b = document.createElement('button');
+      b.className = 'tab' + (activeTab === t ? ' active' : '');
+      b.textContent = t;
+      b.onclick = function(){
+        activeTab = t;
+        render();
+      };
+      el.appendChild(b);
+    });
+  }
+
+  function renderAccount(f){
+    var el = $('accountSummary');
+    el.innerHTML = '';
+
+    var up = f.filter(function(e){
+      return !e.done && e.diff >= 0 && e.diff <= 14;
+    });
+
+    if(!up.length) return;
+
+    var map = {};
+
+    up.forEach(function(e){
+      var acc = e.p.account || '계좌 미지정';
+      var dk = e.due.getFullYear() + '-' + pad(e.due.getMonth() + 1) + '-' + pad(e.due.getDate());
+
+      map[acc] = map[acc] || {};
+      map[acc][dk] = map[acc][dk] || {
+        due:e.due,
+        diff:e.diff,
+        total:0,
+        unknown:false,
+        cards:[]
+      };
+
+      map[acc][dk].cards.push(e.p.cardName);
+
+      if(e.p.billAmount > 0){
+        map[acc][dk].total += Number(e.p.billAmount);
+      }else{
+        map[acc][dk].unknown = true;
+      }
+    });
+
+    el.innerHTML = '<div class="section-title">계좌별 준비 금액 (14일 이내 결제)</div>';
+
+    Object.keys(map).sort().forEach(function(acc){
+      var gs = Object.keys(map[acc]).map(function(k){
+        return map[acc][k];
+      }).sort(function(a,b){
+        return a.diff - b.diff;
+      });
+
+      var total = gs.reduce(function(s,g){
+        return s + g.total;
+      },0);
+
+      var unknown = gs.some(function(g){
+        return g.unknown;
+      });
+
+      var card = document.createElement('div');
+      card.className = 'account-card';
+
+      card.innerHTML =
+        '<div class="acc-head"><span>' + acc + '</span><span>' + formatMoney(total) + (unknown ? ' +' : '') + '</span></div>';
+
+      gs.forEach(function(g){
+        var line = document.createElement('div');
+        line.className = 'due-line';
+        line.innerHTML =
+          '<span>' + dday(g.diff) + ' · ' + formatKRDate(g.due) + '</span>'
+          + '<b>' + (g.total > 0 ? formatMoney(g.total) : '금액 미입력') + (g.total > 0 && g.unknown ? ' +' : '') + '</b>'
+          + '<small>' + g.cards.join(', ') + '</small>';
+        card.appendChild(line);
+      });
+
+      el.appendChild(card);
+    });
+  }
+
+  function renderNotify(items){
+    var el = $('notifyZone');
+    el.innerHTML = '';
+
+    var granted = ('Notification' in window) && Notification.permission === 'granted';
+    var denied = ('Notification' in window) && Notification.permission === 'denied';
+
+    var p = document.createElement('div');
+    p.className = 'perm';
+
+    p.innerHTML =
+      '<span>' + (
+        granted
+          ? '브라우저 알림이 켜져 있어요.'
+          : denied
+            ? '브라우저 알림이 차단되어 있어요.'
+            : '브라우저 알림을 켜면 D-3, D-1에 알려드려요.'
+      ) + '</span>';
+
+    if(!granted && !denied){
+      var b = document.createElement('button');
+      b.textContent = '알림 켜기';
+      b.onclick = requestPerm;
+      p.appendChild(b);
+    }
+
+    el.appendChild(p);
+
+    if(!items.length) return;
+
+    var title = document.createElement('div');
+    title.className = 'notify-title';
+    title.textContent = '오늘 챙겨야 할 결제 ' + items.length + '건';
+    el.appendChild(title);
+
+    items.forEach(function(e){
+      var msg = buildMessage(e.p,e.diff,e.due);
+      var c = document.createElement('div');
+      c.className = 'notify-card';
+
+      c.innerHTML =
+        '<div class="notify-top"><span>' + e.p.cardName + ' · ' + e.p.owner + '</span><span class="badge">' + dday(e.diff) + ' · ' + formatKRDate(e.due) + '</span></div><div class="preview"></div>';
+
+      c.querySelector('.preview').textContent = msg;
+
+      var b = document.createElement('button');
+      b.className = 'copy';
+      b.textContent = '카톡 메시지 복사';
+      b.onclick = function(){
+        copyText(msg,b);
+      };
+
+      c.appendChild(b);
+      el.appendChild(c);
+    });
+  }
+
+  function renderList(f){
+    var el = $('listSection');
+    el.innerHTML = '';
+
+    if(!f.length){
+      el.innerHTML = '<div class="empty">💳<p>등록된 카드가 없어요.</p></div>';
+      return;
+    }
+
+    var groups = activeTab === '전체'
+      ? OWNERS.map(function(o){
+          return {
+            owner:o,
+            items:f.filter(function(e){
+              return e.p.owner === o;
+            })
+          };
+        }).filter(function(g){
+          return g.items.length;
+        })
+      : [{owner:activeTab,items:f}];
+
+    groups.forEach(function(g){
+      var title = document.createElement('div');
+      title.className = 'group';
+      title.textContent = g.owner + ' ' + g.items.length + '건';
+      el.appendChild(title);
+
+      g.items.sort(function(a,b){
+        return a.done !== b.done ? (a.done ? 1 : -1) : a.diff - b.diff;
+      }).forEach(function(e){
+        var r = document.createElement('div');
+        r.className = 'row' + (e.done ? ' done' : '');
+
+        var chk = document.createElement('button');
+        chk.className = 'check' + (e.done ? ' checked' : '');
+        chk.innerHTML = e.done ? '✓' : '';
+        chk.onclick = function(){
+          toggleDone(e.p,e.mKey);
+        };
+        r.appendChild(chk);
+
+        var info = document.createElement('div');
+        info.className = 'info';
+        info.innerHTML =
+          '<div class="name"></div><div class="meta">매월 ' + e.p.dueDay + '일 · ' + e.p.account + ' · 한도 ' + formatManwon(e.p.limit) + '</div>';
+        info.querySelector('.name').textContent = e.p.cardName;
+        r.appendChild(info);
+
+        var right = document.createElement('div');
+        right.className = 'right';
+        right.innerHTML =
+          '<div class="money">' + (e.p.billAmount > 0 ? formatMoney(e.p.billAmount) : '금액 미입력') + '</div><span class="sm ' + dclass(e.diff) + '">' + dday(e.diff) + '</span>';
+        r.appendChild(right);
+
+        var edit = document.createElement('button');
+        edit.className = 'icon';
+        edit.textContent = '✎';
+        edit.onclick = function(){
+          openModal(e.p);
+        };
+
+        var del = document.createElement('button');
+        del.className = 'icon';
+        del.textContent = '×';
+        del.onclick = function(){
+          deletePayment(e.p.id);
+        };
+
+        r.appendChild(edit);
+        r.appendChild(del);
+        el.appendChild(r);
+      });
+    });
+  }
+
+  function toggleDone(p,mk){
+    p.completedMonths = p.completedMonths || {};
+
+    if(p.completedMonths[mk]){
+      delete p.completedMonths[mk];
+    }else{
+      p.completedMonths[mk] = true;
+    }
+
+    savePayments();
+    render();
+  }
+
+  function deletePayment(id){
+    if(!confirm('삭제할까요?')) return;
+
+    payments = payments.filter(function(p){
+      return p.id !== id;
+    });
+
+    savePayments().then(function(){
+      toast('삭제했어요.');
+    });
+
+    render();
+  }
+
+  function openModal(ex){
+    editingId = ex ? ex.id : null;
+
+    var owner = ex
+      ? ex.owner
+      : (activeTab !== '전체' ? activeTab : OWNERS[0]);
+
+    $('modalRoot').innerHTML =
+      '<div class="overlay" id="overlay">'
+      + '<div class="modal">'
+      + '<h2>' + (ex ? '카드 정보 수정' : '카드 추가') + '</h2>'
+      + '<div class="field"><label>소유자</label><div class="owners">'
+      + OWNERS.map(function(o,i){
+          return '<label class="' + (owner === o ? 'on ' + (i ? 'b' : '') : '') + '"><input type="radio" name="owner" value="' + o + '" ' + (owner === o ? 'checked' : '') + '>' + o + '</label>';
+        }).join('')
+      + '</div></div>'
+      + '<div class="field"><label>카드사</label><input id="f-name"></div>'
+      + '<div class="row2"><div class="field"><label>카드한도 (만원)</label><input id="f-limit" type="number" min="0"></div><div class="field"><label>결제일</label><input id="f-day" type="number" min="1" max="31"></div></div>'
+      + '<div class="field"><label>출금계좌</label><input id="f-account"></div>'
+      + '<div class="field"><label>이번 달 결제예정금액 (원)</label><input id="f-bill" type="number" min="0"></div>'
+      + '<div class="field"><label>메모</label><textarea id="f-memo" rows="2"></textarea></div>'
+      + '<div class="actions"><button class="btn-secondary" id="cancelBtn">취소</button><button class="btn-primary" id="saveBtn">저장</button></div>'
+      + '</div></div>';
+
+    Array.from(document.querySelectorAll('input[name="owner"]')).forEach(function(r){
+      r.onchange = function(){
+        Array.from(document.querySelectorAll('.owners label')).forEach(function(l){
+          l.className = '';
+        });
+
+        r.parentElement.className = 'on ' + (r.value === OWNERS[1] ? 'b' : '');
+      };
+    });
+
+    if(ex){
+      $('f-name').value = ex.cardName;
+      $('f-limit').value = ex.limit;
+      $('f-day').value = ex.dueDay;
+      $('f-account').value = ex.account || '';
+      $('f-bill').value = ex.billAmount || '';
+      $('f-memo').value = ex.memo || '';
+    }
+
+    $('overlay').onclick = function(ev){
+      if(ev.target.id === 'overlay') closeModal();
+    };
+
+    $('cancelBtn').onclick = closeModal;
+    $('saveBtn').onclick = saveModal;
+    $('f-name').focus();
+  }
+
+  function closeModal(){
+    $('modalRoot').innerHTML = '';
+    editingId = null;
+  }
+
+  function saveModal(){
+    var owner = Array.from(document.querySelectorAll('input[name="owner"]')).find(function(r){
+      return r.checked;
+    }).value;
+
+    var name = $('f-name').value.trim();
+    var limit = parseFloat($('f-limit').value);
+    var day = parseInt($('f-day').value,10);
+    var account = $('f-account').value.trim();
+    var bill = $('f-bill').value.trim() === '' ? 0 : parseFloat($('f-bill').value);
+    var memo = $('f-memo').value.trim();
+
+    if(!name) return toast('카드사를 입력해주세요.');
+    if(isNaN(limit) || limit < 0) return toast('카드한도를 확인해주세요.');
+    if(!day || day < 1 || day > 31) return toast('결제일은 1~31 사이로 입력해주세요.');
+    if(!account) return toast('출금계좌를 입력해주세요.');
+    if(isNaN(bill) || bill < 0) return toast('결제예정금액을 확인해주세요.');
+
+    if(editingId){
+      var t = payments.find(function(p){
+        return p.id === editingId;
+      });
+
+      if(t){
+        Object.assign(t,{
+          owner:owner,
+          cardName:name,
+          limit:limit,
+          dueDay:day,
+          account:account,
+          billAmount:bill,
+          memo:memo
+        });
+      }
+    }else{
+      payments.push({
+        id:'p_' + Date.now(),
+        owner:owner,
+        cardName:name,
+        limit:limit,
+        dueDay:day,
+        account:account,
+        billAmount:bill,
+        memo:memo,
+        completedMonths:{}
+      });
+    }
+
+    savePayments().then(function(){
+      toast(editingId ? '수정했어요.' : '추가했어요.');
+    });
+
+    closeModal();
+    render();
+    checkAndNotify();
+  }
+
+  function escapeIcsText(v){
+    return String(v || '')
+      .replace(/\\/g,'\\\\')
+      .replace(/;/g,'\\;')
+      .replace(/,/g,'\\,')
+      .replace(/\n/g,'\\n');
+  }
+
+  function ymd(d){
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  }
+
+  function stamp(){
+    var d = new Date();
+
+    return d.getUTCFullYear()
+      + pad(d.getUTCMonth() + 1)
+      + pad(d.getUTCDate())
+      + 'T'
+      + pad(d.getUTCHours())
+      + pad(d.getUTCMinutes())
+      + pad(d.getUTCSeconds())
+      + 'Z';
+  }
+
+  function makeCalendarFile(){
+    if(!payments.length){
+      toast('등록할 카드가 없어요.');
+      return;
+    }
+
+    var now = stamp();
+
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Payment Alert//Card Due Reminder//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+
+    payments.forEach(function(p){
+      var first = nextDueDate(p.dueDay);
+      var title = p.owner + ' ' + p.cardName + ' 결제일';
+
+      var desc =
+        '소유자: ' + p.owner
+        + '\\n카드사: ' + p.cardName
+        + '\\n출금계좌: ' + p.account
+        + '\\n카드한도: ' + formatManwon(p.limit)
+        + (p.billAmount > 0 ? '\\n결제예정금액: ' + formatMoney(p.billAmount) : '')
+        + (p.memo ? '\\n메모: ' + p.memo : '');
+
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + escapeIcsText(p.id) + '@payment-alert');
+      lines.push('DTSTAMP:' + now);
+      lines.push('DTSTART;VALUE=DATE:' + ymd(first));
+      lines.push('SUMMARY:' + escapeIcsText(title));
+      lines.push('DESCRIPTION:' + escapeIcsText(desc));
+      lines.push('RRULE:FREQ=MONTHLY;BYMONTHDAY=' + Math.min(Math.max(parseInt(p.dueDay,10) || 1,1),31));
+
+      lines.push('BEGIN:VALARM');
+      lines.push('TRIGGER:-P3D');
+      lines.push('ACTION:DISPLAY');
+      lines.push('DESCRIPTION:' + escapeIcsText(title) + ' 3일 전');
+      lines.push('END:VALARM');
+
+      lines.push('BEGIN:VALARM');
+      lines.push('TRIGGER:-P1D');
+      lines.push('ACTION:DISPLAY');
+      lines.push('DESCRIPTION:' + escapeIcsText(title) + ' 1일 전');
+      lines.push('END:VALARM');
+
+      lines.push('END:VEVENT');
+    });
+
+    lines.push('END:VCALENDAR');
+
+    var blob = new Blob([lines.join('\r\n')],{
+      type:'text/calendar;charset=utf-8'
+    });
+
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'card-payment-reminders.ics';
+    document.body.appendChild(a);
+    a.click();
+
+    setTimeout(function(){
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    },1000);
+
+    toast('캘린더 파일을 만들었어요. 다운로드된 파일을 열어 등록하세요.');
+  }
+
+  function exportData(){
+    copyText(JSON.stringify({
+      payments:payments
+    },null,0));
+  }
+
+  function importData(){
+    $('modalRoot').innerHTML =
+      '<div class="overlay" id="overlay">'
+      + '<div class="modal">'
+      + '<h2>가져오기</h2>'
+      + '<div class="field"><label>내보내기 텍스트를 붙여넣어주세요</label><textarea class="import-box" id="importText"></textarea></div>'
+      + '<div class="actions"><button class="btn-secondary" id="cancelImportBtn">취소</button><button class="btn-primary" id="confirmImportBtn">덮어쓰기</button></div>'
+      + '</div></div>';
+
+    $('overlay').onclick = function(ev){
+      if(ev.target.id === 'overlay') closeModal();
+    };
+
+    $('cancelImportBtn').onclick = closeModal;
+
+    $('confirmImportBtn').onclick = function(){
+      try{
+        var parsed = JSON.parse($('importText').value.trim());
+        var incoming = parsed.payments || parsed;
+
+        if(!Array.isArray(incoming)) throw Error();
+
+        payments = incoming;
+
+        savePayments().then(function(){
+          toast('가져왔어요.');
+        });
+
+        closeModal();
+        render();
+      }catch(e){
+        toast('형식이 올바르지 않아요.');
+      }
+    };
+
+    $('importText').focus();
+  }
+
+  $('openAddBtn').onclick = function(){
+    openModal(null);
+  };
+
+  $('exportBtn').onclick = exportData;
+  $('importBtn').onclick = importData;
+  $('calendarBtn').onclick = makeCalendarFile;
+
+  loadData();
+})();
+</script>
+</body>
+</html>
